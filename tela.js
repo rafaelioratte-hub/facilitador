@@ -91,7 +91,7 @@ function tela() {
   const head = el('header', {}, el('h1', { textContent: 'Facilitador' }),
     S.eu.admin && el('button', { textContent: pend ? `Pessoas (${pend})` : 'Pessoas', onclick: () => ir('pessoas') }),
     S.eu.admin && el('button', { textContent: 'Novo carro', onclick: () => { S.novo = true; ir('editar'); } }),
-    S.pip ? el('button', { textContent: 'Diminuir', onclick: () => tamanho(true) }) : 'documentPictureInPicture' in window && el('button', { textContent: 'Flutuar', onclick: flutuar }),
+    S.pip ? el('button', { textContent: 'Diminuir', onclick: () => tamanho(true) }) : 'documentPictureInPicture' in window && el('button', { cls: 'flut', textContent: 'Flutuar', title: 'Deixar por cima dos outros programas', onclick: flutuar }, el('i', { cls: 'dica', textContent: 'Clique aqui para deixar por cima de tudo' })),
     el('button', { textContent: 'Sair', onclick: sair }));
   if (S.eu.situacao !== 'ativo') corpo.append(el('h2', { textContent: S.eu.situacao === 'pendente' ? 'Conta criada' : 'Acesso bloqueado' }), el('p', { textContent: S.eu.situacao === 'pendente' ? 'Falta o administrador liberar seu acesso. Esta tela abre sozinha quando ele liberar.' : 'Fale com o administrador para voltar a usar.' }));
   else { corpo.append(monitor()); (S.view === 'pessoas' && S.eu.admin ? pessoas : S.view === 'editar' && S.eu.admin ? editar : S.view === 'carro' ? carro : lista)(corpo); }
