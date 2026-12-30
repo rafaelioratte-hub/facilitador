@@ -90,11 +90,11 @@ function tela() {
   const pend = S.pessoas.filter(p => p.situacao === 'pendente').length;
   const head = el('header', {}, el('h1', { textContent: 'Facilitador' }),
     S.eu.admin && el('button', { textContent: pend ? `Pessoas (${pend})` : 'Pessoas', onclick: () => ir('pessoas') }),
-    S.eu.admin && el('button', { textContent: 'Novo carro', onclick: () => { S.novo = true; ir('editar'); } }),
+    S.eu.admin && el('button', { textContent: 'Convidar amigo', onclick: () => ir('convidar') }),
     S.pip ? el('button', { textContent: 'Diminuir', onclick: () => tamanho(true) }) : 'documentPictureInPicture' in window && el('button', { cls: 'flut', textContent: 'Flutuar', title: 'Deixar por cima dos outros programas', onclick: flutuar }, el('i', { cls: 'dica', textContent: 'Clique aqui para deixar por cima de tudo' })),
     el('button', { textContent: 'Sair', onclick: sair }));
   if (S.eu.situacao !== 'ativo') corpo.append(el('h2', { textContent: S.eu.situacao === 'pendente' ? 'Conta criada' : 'Acesso bloqueado' }), el('p', { textContent: S.eu.situacao === 'pendente' ? 'Falta o administrador liberar seu acesso. Esta tela abre sozinha quando ele liberar.' : 'Fale com o administrador para voltar a usar.' }));
-  else { corpo.append(monitor()); (S.view === 'pessoas' && S.eu.admin ? pessoas : S.view === 'editar' && S.eu.admin ? editar : S.view === 'carro' ? carro : lista)(corpo); }
+  else { corpo.append(monitor()); (S.view === 'pessoas' && S.eu.admin ? pessoas : S.view === 'convidar' && S.eu.admin ? convidar : S.view === 'editar' && S.eu.admin ? editar : S.view === 'carro' ? carro : lista)(corpo); }
   root.replaceChildren(head, corpo); corpo.scrollTop = velho; if (foco === 'q') { const q = $('q'); q?.focus(); q?.setSelectionRange(q.value.length, q.value.length); }
 }
 function monitor() {
@@ -110,7 +110,7 @@ function lista(c) {
   const ul = el('ul', { cls: 'cars' }), pinta = () => { const q = norm(S.q); ul.replaceChildren(...S.cars.filter(x => norm(x.nome).includes(q)).map(x => el('li', {}, el('button', { onclick: () => ir('carro', x.id) }, x.fotos[0] ? foto(x.fotos[0], '') : el('i'), el('b', { textContent: x.nome }), el('span', { textContent: 'descritivo' }))))); };
   const q = el('input', { id: 'q', type: 'search', placeholder: 'Buscar carro', ariaLabel: 'Buscar carro', value: S.q }); q.oninput = () => { S.q = q.value; pinta(); }; pinta();
   c.append(q, ul, el('h3', { textContent: 'Ação comercial do mês' }), S.aviso ? el('div', { cls: 'lin' }, abrir(S.aviso.arquivo, 'Abrir PDF'), el('span', { cls: 'note', textContent: `${S.aviso.nome} (${new Date(S.aviso.em).toLocaleDateString('pt-BR')})` })) : el('p', { cls: 'note', textContent: 'Nenhum PDF guardado.' }));
-  if (S.eu.admin) c.append(el('button', { cls: 'wide', textContent: S.aviso ? 'Trocar PDF' : 'Enviar PDF do mês', onclick: () => escolher('application/pdf', false, async ([f]) => { toast('Enviando o PDF'); try { const v = S.aviso?.arquivo, arquivo = await enviar(f, 'acao'); ok(await sb.from('avisos').upsert({ id: 'acao', valor: { arquivo, nome: f.name.slice(0, 120), em: Date.now() } })); tirar(v); await carregar(true); toast('PDF guardado para todos.'); } catch (e) { falha(e); } }) }));
+  if (S.eu.admin) c.append(el('button', { cls: 'wide', textContent: 'Novo carro', onclick: () => { S.novo = true; ir('editar'); } }), el('button', { cls: 'wide', textContent: S.aviso ? 'Trocar PDF' : 'Enviar PDF do mês', onclick: () => escolher('application/pdf', false, async ([f]) => { toast('Enviando o PDF'); try { const v = S.aviso?.arquivo, arquivo = await enviar(f, 'acao'); ok(await sb.from('avisos').upsert({ id: 'acao', valor: { arquivo, nome: f.name.slice(0, 120), em: Date.now() } })); tirar(v); await carregar(true); toast('PDF guardado para todos.'); } catch (e) { falha(e); } }) }));
 }
 const abrir = (p, t) => { const a = el('a', { cls: 'bt', target: '_blank', rel: 'noopener noreferrer', textContent: t }); link(p).then(u => a.href = u).catch(console.error); return a; };
 function carro(c) {
@@ -138,6 +138,16 @@ function pessoas(c) {
   const nome = { pendente: 'Esperando você liberar', ativo: 'Liberado', bloqueado: 'Bloqueado' };
   const muda = async (p, situacao) => { try { const r = ok(await sb.from('pessoas').update({ situacao }).eq('id', p.id).select()); if (!r.length) throw new Error('nada mudou'); await carregar(true); toast(situacao === 'ativo' ? 'Acesso liberado.' : 'Acesso bloqueado.'); } catch (e) { falha(e); } };
   c.append(el('div', { cls: 'bar' }, el('button', { textContent: 'Voltar', onclick: () => ir('lista') })), el('h2', { textContent: 'Quem pode usar' }), ...S.pessoas.map(p => el('div', { cls: 'pes' }, el('div', {}, el('b', { textContent: p.nome || p.email }), el('br'), el('span', { cls: 'note', textContent: `${p.email} · ${p.admin ? 'Administrador' : nome[p.situacao]}` })), p.id !== S.eu.id && (p.situacao === 'ativo' ? el('button', { textContent: 'Bloquear', onclick: () => muda(p, 'bloqueado') }) : el('button', { cls: 'go', textContent: 'Liberar', onclick: () => muda(p, 'ativo') })))));
+}
+
+// Pelo site o convite leva ao guia; pela copia da extensao, a pagina do projeto, que tem os mesmos passos
+const GUIA = /^https:/.test(location.protocol) ? abs('instalar.html') : 'https://github.com/rafaelioratte-hub/facilitador#instalar';
+function convidar(c) {
+  const t = el('textarea', { id: 'convite', rows: 9, ariaLabel: 'Mensagem do convite', value: `Fala! Fiz um facilitador para nós vendedores: carros com foto e descritivo prontos para copiar, ficha técnica, ofertas do mês e um monitor do LeadMob que fica na tela.\n\nÉ de graça e usa no Chrome do computador. Para instalar:\n${GUIA}\n\nCrie sua conta e me avisa que eu libero seu acesso.` });
+  c.append(el('div', { cls: 'bar' }, el('button', { textContent: 'Voltar', onclick: () => ir('lista') })), el('h2', { textContent: 'Convidar amigo' }), t,
+    el('button', { cls: 'go wide', textContent: 'Copiar convite', onclick: () => copiar(t.value, 'Convite copiado. Cole na conversa com seu amigo.') }),
+    el('button', { cls: 'wide', textContent: 'Mandar pelo WhatsApp', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(t.value), '_blank', 'noopener') }),
+    el('p', { cls: 'note', textContent: 'Quando ele criar a conta, vai aparecer em Pessoas para você liberar.' }));
 }
 
 // ---------- Janelinha por cima de tudo ----------
