@@ -140,8 +140,8 @@ function pessoas(c) {
   c.append(el('div', { cls: 'bar' }, el('button', { textContent: 'Voltar', onclick: () => ir('lista') })), el('h2', { textContent: 'Quem pode usar' }), ...S.pessoas.map(p => el('div', { cls: 'pes' }, el('div', {}, el('b', { textContent: p.nome || p.email }), el('br'), el('span', { cls: 'note', textContent: `${p.email} · ${p.admin ? 'Administrador' : nome[p.situacao]}` })), p.id !== S.eu.id && (p.situacao === 'ativo' ? el('button', { textContent: 'Bloquear', onclick: () => muda(p, 'bloqueado') }) : el('button', { cls: 'go', textContent: 'Liberar', onclick: () => muda(p, 'ativo') })))));
 }
 
-// Pelo site o convite leva ao guia; pela copia da extensao, a pagina do projeto, que tem os mesmos passos
-const GUIA = /^https:/.test(location.protocol) ? abs('instalar.html') : 'https://github.com/rafaelioratte-hub/facilitador#instalar';
+// Pelo site o convite leva ao guia; pela copia da extensao, a pagina de instalacao no Claude
+const GUIA = /^https:/.test(location.protocol) ? abs('instalar.html') : 'https://claude.ai/artifact/MZL8jfQTnaUafCXFZwQh4e';
 function convidar(c) {
   const t = el('textarea', { id: 'convite', rows: 9, ariaLabel: 'Mensagem do convite', value: `Fala! Fiz um facilitador para nós vendedores: carros com foto e descritivo prontos para copiar, ficha técnica, ofertas do mês e um monitor do LeadMob que fica na tela.\n\nÉ de graça e usa no Chrome do computador. Para instalar:\n${GUIA}\n\nCrie sua conta e me avisa que eu libero seu acesso.` });
   c.append(el('div', { cls: 'bar' }, el('button', { textContent: 'Voltar', onclick: () => ir('lista') })), el('h2', { textContent: 'Convidar amigo' }), t,
