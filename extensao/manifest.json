@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Facilitador Ioratte",
+  "version": "1.0",
+  "description": "Abre o Facilitador e mostra quantos clientes e leads do bolsao ha no seu LeadMob. So le os numeros.",
+  "minimum_chrome_version": "120",
+  "permissions": ["alarms", "storage"],
+  "host_permissions": ["https://app.leadmob.com.br/modulos/*", "https://rafaelioratte-hub.github.io/facilitador/*"],
+  "background": { "service_worker": "fundo.js" },
+  "content_scripts": [{ "matches": ["https://rafaelioratte-hub.github.io/facilitador/*"], "js": ["ponte.js"], "run_at": "document_start" }],
+  "action": { "default_title": "Abrir o Facilitador", "default_icon": "icone.png" },
+  "icons": { "128": "icone.png" }
+}
