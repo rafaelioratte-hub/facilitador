@@ -101,7 +101,7 @@ function monitor() {
   const m = S.mon, vivo = m && m.st === 'ok' && Date.now() - m.at < 100000;
   const chip = (k, l, n) => el('button', { cls: k + (vivo && n ? ' on' : ''), title: 'Abrir no LeadMob', onclick: () => window.postMessage({ fac: 'abrir', alvo: k }, location.origin) }, l, el('b', { textContent: vivo ? (n > 99 ? '99+' : String(n)) : '-' }));
   const d = el('div', { id: 'mon', cls: 'mon' }, el('button', { cls: 'abre', textContent: 'Abrir', onclick: () => tamanho(false) }));
-  if (!m) d.append(el('span', { cls: 'note', textContent: 'Monitor: instale a extensão no Chrome' }));
+  if (!m) d.append(el('a', { cls: 'note', href: abs('instalar.html'), target: '_blank', rel: 'noopener', textContent: 'Monitor: instale a extensão no Chrome' }));
   else d.append(chip('m', 'Clientes', m.m), chip('b', 'Bolsão', m.b), el('small', { textContent: m.v < EXT_MIN ? 'Atualize a extensão' : vivo ? new Date(m.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : m.st === 'login' ? 'Entre no LeadMob' : 'Sem sinal' }));
   if (vivo) { if (S.seen && (m.m > S.seen[0] || m.b > S.seen[1])) d.classList.add('novo'); S.seen = [m.m, m.b]; }
   return d;

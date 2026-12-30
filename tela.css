@@ -35,3 +35,4 @@ form{display:grid;gap:8px;max-width:520px}.login{max-width:300px;margin:30px aut
 .mini header,.mini #corpo>:not(.mon){display:none!important}.mini #corpo{padding:6px;display:grid;align-content:center}.mini .mon{margin:0;flex-wrap:nowrap}.mini .mon small{display:none}
 .mini .mon .abre{display:inline-flex}.abre{display:none}.abre{background:var(--acc)!important;color:var(--on);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.guia{font-size:16px;line-height:1.5;max-width:620px;margin:auto;padding:28px 16px;height:auto}.guia h1{font-size:26px}.guia h2{font-size:19px;margin-top:24px}.guia p{margin:10px 0}.guia .bt{min-height:42px;padding:0 18px}.guia li{margin-bottom:8px}
