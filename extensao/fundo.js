@@ -3,7 +3,10 @@
 const SITE = 'https://rafaelioratte-hub.github.io/facilitador/', LM = 'https://app.leadmob.com.br/modulos/';
 const ALVO = { m: 'leads_dev/', b: 'distribuir_leads/auto' };
 let rodando = false;
-const abas = () => chrome.tabs.query({ url: SITE + '*' });
+// Copia da tela dentro da extensao, usada quando o site nao abre
+const LOCAL = chrome.runtime.getURL('tela/index.html');
+const locais = () => chrome.runtime.getContexts({ contextTypes: ['TAB'], documentUrls: [LOCAL] });
+const abas = async () => [...await chrome.tabs.query({ url: SITE + '*' }), ...await locais()];
 async function pagina(path, marca) {
   const r = await fetch(LM + path, { credentials: 'include', cache: 'no-store' });
   const t = await r.text();
@@ -43,9 +46,17 @@ async function focar(url, filtro) {
   await chrome.tabs.update(t.id, filtro.startsWith(SITE) ? { active: true } : { active: true, url });
   await chrome.windows.update(t.windowId, { focused: true });
 }
-chrome.action.onClicked.addListener(() => focar(SITE, SITE + '*'));
+async function abrirTela() {
+  if ((await chrome.tabs.query({ url: SITE + '*' }))[0]) return focar(SITE, SITE + '*');
+  const no_ar = await fetch(SITE + 'config.js', { cache: 'no-store', signal: AbortSignal.timeout(4000) }).then(r => r.ok, () => false);
+  if (no_ar) return focar(SITE, SITE + '*');
+  const l = (await locais())[0];
+  if (!l) return chrome.tabs.create({ url: LOCAL, pinned: true });
+  await chrome.tabs.update(l.tabId, { active: true }); await chrome.windows.update(l.windowId, { focused: true });
+}
+chrome.action.onClicked.addListener(() => abrirTela().catch(console.error));
 chrome.runtime.onMessage.addListener((m, quem, responde) => {
-  if (quem.id !== chrome.runtime.id || !quem.url?.startsWith(SITE)) return;
+  if (quem.id !== chrome.runtime.id || !(quem.url?.startsWith(SITE) || quem.url?.split(/[?#]/)[0] === LOCAL)) return;
   if (m.op === 'ver') { chrome.storage.local.get('mon').then(x => { responde(x.mon || { m: 0, b: 0, st: 'oi', at: 0, v: 1 }); conferir(); }); return true; }
   if (m.op === 'abrir' && Object.hasOwn(ALVO, m.alvo)) { const u = LM + ALVO[m.alvo]; focar(u, u + '*'); }
 });
