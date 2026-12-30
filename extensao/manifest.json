@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Facilitador Ioratte",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Abre o Facilitador e mostra quantos clientes e leads do bolsao ha no seu LeadMob. So le os numeros.",
   "minimum_chrome_version": "120",
   "permissions": ["alarms", "storage"],

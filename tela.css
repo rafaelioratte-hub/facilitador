@@ -32,7 +32,19 @@ header button{background:transparent;color:#fff;border-color:#59616a;font-size:1
 form{display:grid;gap:8px;max-width:520px}.login{max-width:300px;margin:30px auto}
 .pes{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pes div{flex:1 1 150px;overflow-wrap:anywhere}
 #toast{position:fixed;left:8px;right:8px;bottom:8px;margin:auto;max-width:360px;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;z-index:9}
-.mini header,.mini #corpo>:not(.mon){display:none!important}.mini #corpo{padding:6px;display:grid;align-content:center}.mini .mon{margin:0;flex-wrap:nowrap}.mini .mon small{display:none}
-.mini .mon .abre{display:inline-flex}.abre{display:none}.abre{background:var(--acc)!important;color:var(--on);font-weight:600}
+.abre{display:none}
+/* Janelinha pequena: carrinho e painel escuro, igual ao Facilitador do PC */
+.mini header,.mini #corpo>:not(.mon){display:none!important}
+.mini,.mini #corpo{background:#1c2025;color:#fff}.mini #corpo{padding:3px 6px;overflow:hidden;display:grid;align-content:center;justify-content:start}
+.mini .mon{margin:0;display:grid;grid-template-columns:102px 40px;grid-template-rows:20px 20px;column-gap:7px;align-items:stretch}
+.mini .mon::before{content:'';grid-area:1/1/3/2;background:#2b3036;border-radius:8px}
+.mini .mon .m{grid-area:1/1}.mini .mon .b{grid-area:2/1}
+.mini .mon .abre{display:block;grid-area:1/2/3/3;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:50%;background:none;align-self:center}
+.mini .abre img{display:block;width:100%;height:100%}
+.mini .mon .m,.mini .mon .b{min-height:0;height:20px;padding:0 5px 0 8px;border:0;border-radius:5px;background:none;color:#fff;justify-content:space-between;font-size:12px;line-height:20px}
+.mini .mon .m:hover,.mini .mon .b:hover{background:#3a424a}
+.mini .mon b{min-width:24px;line-height:16px;background:#4a525b;color:#fff}.mini .mon .m.on b{background:#e5392d}.mini .mon .b.on b{background:#ffd23f;color:#201a00}
+.mini .mon small{display:none}.mini .mon .note{grid-area:1/1/3/2;padding:0 6px;color:#fff;align-self:center}
+.mini .novo{animation-name:pisca}@keyframes pisca{50%{background:#c8291e}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .guia{font-size:16px;line-height:1.5;max-width:620px;margin:auto;padding:28px 16px;height:auto}.guia h1{font-size:26px}.guia h2{font-size:19px;margin-top:24px}.guia p{margin:10px 0}.guia .bt{min-height:42px;padding:0 18px}.guia li{margin-bottom:8px}
